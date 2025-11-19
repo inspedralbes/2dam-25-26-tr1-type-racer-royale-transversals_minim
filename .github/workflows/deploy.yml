@@ -1,0 +1,25 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Connect to server and deploy
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            rm -rf ${{ secrets.PROJECT_PATH }}
+            git clone https://github.com/inspedralbes/tr1-type-racer-royale-dam_25_26_tr1g1.git
+            cd ${{ secrets.PROJECT_PATH }}
+            docker compose -f docker-compose.prod.yml up --build -d
+            echo "Deploy finalizado exitosamente!"
